@@ -61,6 +61,15 @@ app.use((err, req, res, next) => {
   res.status(500).json({ success: false, error: err.message || 'Internal server error.' });
 });
 
+// Serve React build files in production
+const path = require('path');
+if (process.env.NODE_ENV === 'production') {
+  app.use(express.static(path.join(__dirname, '../frontend/dist')));
+  app.get('*', (req, res) => {
+    res.sendFile(path.join(__dirname, '../frontend/dist/index.html'));
+  });
+}
+
 app.listen(PORT, () => {
   console.log(`========================================`);
   console.log(`Resume Parser Backend running on port ${PORT}`);
